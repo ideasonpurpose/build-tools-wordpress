@@ -8,6 +8,8 @@
 
 Build scripts and shared dependencies for WordPress development. Used in production at [Ideas On Purpose](https://www.ideasonpurpose.com).
 
+Also known as **BTW** (**B**uild **T**ools **W**ordPress), which is fine to use as shorthand in docs, commits and conversation.
+
 This package centralizes Webpack configuration, asset pipelines, and helper CLIs so host projects stay fast and thin: a small `package.json`, a one-line `webpack.config.js`, and an optional config file.
 
 Use with IOP's lightning-fast [Docker-based WordPress development image](https://github.com/ideasonpurpose/docker-wordpress-dev).
