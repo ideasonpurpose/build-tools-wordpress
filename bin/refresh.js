@@ -80,6 +80,14 @@ async function main() {
     projectPkg.stylelint = templatePkg.stylelint;
   }
 
+  // Enforce the boilerplate's package manager; keep any other devEngines entries
+  if (templatePkg.devEngines?.packageManager) {
+    projectPkg.devEngines = {
+      ...(projectPkg.devEngines || {}),
+      packageManager: templatePkg.devEngines.packageManager,
+    };
+  }
+
   if (!dryRun) {
     await fs.writeJson(
       path.join(projectRoot, "package.json"),
