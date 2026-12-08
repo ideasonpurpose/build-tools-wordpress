@@ -56,7 +56,7 @@
     "extends": "@ideasonpurpose/stylelint-config"
   },
   "dependencies": {
-    "@ideasonpurpose/wp-theme-addons": "^0.4.0"
+    "@ideasonpurpose/wp-theme-addons": "^0.4.1"
   },
   "devDependencies": {
     "@ideasonpurpose/build-tools-wordpress": "^2.14.1"
