@@ -22,6 +22,12 @@ jobs:
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
+          cache: "npm"
 
-      # - run: npm ci
+      # Install from package-lock.json (needed for the tests, not for publishing)
+      - run: npm ci
+
+      # Publish only if the tests pass
+      - run: npm test -- --run
+
       - run: npm publish --provenance --access public

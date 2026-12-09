@@ -12,8 +12,8 @@ importers:
         specifier: ^1.1.1
         version: 1.1.1(@prettier/plugin-php@0.26.0(prettier@3.10.1))
       '@ideasonpurpose/stylelint-config':
-        specifier: ^1.1.7
-        version: 1.1.7(postcss-scss@4.0.9(postcss@8.5.34))(prettier@3.10.1)(stylelint-order@9.0.0(stylelint@17.16.0(supports-color@8.1.1)))(stylelint-prettier@5.1.0(prettier@3.10.1)(stylelint@17.16.0(supports-color@8.1.1)))(stylelint@17.16.0(supports-color@8.1.1))
+        specifier: ^1.1.9
+        version: 1.1.9(postcss-scss@4.0.9(postcss@8.5.34))(prettier@3.10.1)(stylelint-order@9.0.0(stylelint@17.16.0(supports-color@8.1.1)))(stylelint-prettier@5.1.0(prettier@3.10.1)(stylelint@17.16.0(supports-color@8.1.1)))(stylelint@17.16.0(supports-color@8.1.1))
       '@prettier/plugin-php':
         specifier: ^0.26.0
         version: 0.26.0(prettier@3.10.1)
@@ -1046,13 +1046,13 @@ packages:
     peerDependencies:
       '@prettier/plugin-php': '*'
 
-  '@ideasonpurpose/stylelint-config@1.1.7':
-    resolution: {integrity: sha512-jxoQdz2hLHzg6WdKfml2lDhtMybBw8hESG7l3YfBxpGDrl8N3avtHcigZS08HX3kSYUCwFp6FDj7bDkZJDJy2w==}
+  '@ideasonpurpose/stylelint-config@1.1.9':
+    resolution: {integrity: sha512-S5vJlVqJeF3jlg6JOwT2rCiEyffjQ3vD0Q3b+0wHptGiFgMUclWkSCcoIC9S5JH0wSD6Y0/ePHfg+hk1aGwUpg==}
     peerDependencies:
       postcss-scss: ^4.0.9
       prettier: ^3.6.2
-      stylelint: ^16.24.0
-      stylelint-order: ^7.0.0
+      stylelint: ^17.0.0
+      stylelint-order: ^7.0.1 || ^8.0.0 || ^9.0.0
       stylelint-prettier: ^5.0.3
 
   '@img/colour@1.1.0':
@@ -5673,7 +5673,7 @@ snapshots:
     dependencies:
       '@prettier/plugin-php': 0.26.0(prettier@3.10.1)
 
-  '@ideasonpurpose/stylelint-config@1.1.7(postcss-scss@4.0.9(postcss@8.5.34))(prettier@3.10.1)(stylelint-order@9.0.0(stylelint@17.16.0(supports-color@8.1.1)))(stylelint-prettier@5.1.0(prettier@3.10.1)(stylelint@17.16.0(supports-color@8.1.1)))(stylelint@17.16.0(supports-color@8.1.1))':
+  '@ideasonpurpose/stylelint-config@1.1.9(postcss-scss@4.0.9(postcss@8.5.34))(prettier@3.10.1)(stylelint-order@9.0.0(stylelint@17.16.0(supports-color@8.1.1)))(stylelint-prettier@5.1.0(prettier@3.10.1)(stylelint@17.16.0(supports-color@8.1.1)))(stylelint@17.16.0(supports-color@8.1.1))':
     dependencies:
       postcss-scss: 4.0.9(postcss@8.5.34)
       prettier: 3.10.1
