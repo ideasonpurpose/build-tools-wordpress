@@ -42,8 +42,9 @@ jobs:
       - name: Validate composer.json and composer.lock
         run: composer validate
 
+      # --no-dev keeps require-dev packages out of the release zip
       - name: Install PHP dependencies
-        run: composer install --prefer-dist --no-progress
+        run: composer install --no-dev --prefer-dist --no-progress
 
       # Build the theme (the postbuild script creates a single zip artifact in _builds)
       - run: pnpm run build
