@@ -1,7 +1,7 @@
 #! /usr/bin/env node
 // @ts-check
 
-import { createReadStream, createWriteStream, statSync } from "node:fs";
+import { createReadStream, createWriteStream, rmSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path/posix";
 import { clearLine, cursorTo } from "node:readline";
 
@@ -58,9 +58,22 @@ ensureFileSync(zipFile.pathname);
 const output = createWriteStream(zipFile);
 
 output.on("finish", finishReporter);
+output.on("error", fail);
 
 const archive = new ZipArchive({ zlib: { level: 9 } });
+archive.on("error", fail);
 archive.pipe(output);
+
+/**
+ * Report the error, remove the partial archive and exit non-zero so
+ * the calling build (and any release workflow) fails too.
+ * @param {unknown} err
+ */
+function fail(err) {
+  console.error(chalk.red("\n❌ Zip archive failed:"), err);
+  rmSync(zipFile, { force: true });
+  process.exit(1);
+}
 
 console.log(chalk.bold("Bundling Project for Deployment"));
 const start = process.hrtime();
@@ -154,7 +167,7 @@ globby(
     ),
   )
   .then(() => archive.finalize())
-  .catch(console.error);
+  .catch(fail);
 
 /**
  * @param {ArchiveFile} file
