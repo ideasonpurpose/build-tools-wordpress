@@ -1,8 +1,7 @@
 //@ts-check
 
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
-
 import { EventEmitter } from "events";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { devserverProxy } from "../lib/devserver-proxy.js";
 import { findLocalPort } from "../lib/find-local-docker-port.js";
@@ -31,26 +30,26 @@ afterEach(() => {
 });
 
 test("Test proxy settings", async () => {
-  let proxy = true;
+  const proxy = true;
   const actual = (await devserverProxy({ proxy })).proxy[0];
   expect(actual).toHaveProperty("target");
   expect(actual.context).toContain("**");
 });
 
 test("proxy is bare IP address", async () => {
-  let proxy = "4.3.2.1";
+  const proxy = "4.3.2.1";
   const actual = (await devserverProxy({ proxy })).proxy[0];
   expect(actual).toHaveProperty("target", "http://4.3.2.1");
 });
 
 test("proxy is a url", async () => {
-  let proxy = "https://example.com";
+  const proxy = "https://example.com";
   const actual = (await devserverProxy({ proxy })).proxy[0];
   expect(actual).toHaveProperty("target", proxy);
 });
 
 test("proxy is a plain string", async () => {
-  let proxy = "sandwich";
+  const proxy = "sandwich";
   const actual = (await devserverProxy({ proxy })).proxy[0];
   expect(actual).toHaveProperty("target", expectedTarget);
   expect(findLocalPort).toHaveBeenCalledWith(proxy);
@@ -59,8 +58,7 @@ test("proxy is a plain string", async () => {
 test("plain string proxy with no local port", async () => {
   vi.mocked(findLocalPort).mockReturnValue(Promise.resolve(null));
   const result = await devserverProxy({ proxy: "sandwich" });
-  expect(result.proxy).toHaveLength(1);
-  expect(result.proxy[0].target).toBeUndefined();
+  expect(result).toStrictEqual({ proxy: [] });
 });
 
 test("Proxy boolean true", async () => {
@@ -73,8 +71,27 @@ test("Proxy boolean true", async () => {
 test("Proxy boolean true with no local port", async () => {
   vi.mocked(findLocalPort).mockReturnValue(Promise.resolve(null));
   const result = await devserverProxy({ proxy: true });
-  expect(result.proxy).toHaveLength(1);
-  expect(result.proxy[0].target).toBeUndefined();
+  expect(result).toStrictEqual({ proxy: [] });
+});
+
+test("Docker not running: clear message, then stop", async () => {
+  const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+  const exitSpy = vi.spyOn(process, "exit").mockImplementation(() => {
+    throw new Error("process.exit");
+  });
+  vi.mocked(findLocalPort).mockRejectedValue(
+    new Error("Command failed: docker compose port wordpress 80"),
+  );
+
+  await expect(devserverProxy({ proxy: true })).rejects.toThrow("process.exit");
+  await expect(devserverProxy({ proxy: "sandwich" })).rejects.toThrow(
+    "process.exit",
+  );
+  expect(exitSpy).toHaveBeenCalledWith(1);
+
+  const output = logSpy.mock.calls.flat().join(" ");
+  expect(output).toContain("Is Docker running");
+  expect(output).toContain("sandwich");
 });
 
 test("Proxy boolean false", async () => {
@@ -108,7 +125,9 @@ test("test the returned proxy on.error handler", async () => {
     err.stack,
   );
 
-  expect(res.writeHead).toHaveBeenCalledWith(500, expect.any(Object));
+  expect(res.writeHead).toHaveBeenCalledWith(500, {
+    "Content-Type": "text/plain",
+  });
   expect(res.end).toHaveBeenCalledWith(
     expect.stringContaining("Webpack DevServer Proxy Error: "),
   );
@@ -139,7 +158,7 @@ test("on.proxyRes Handler", async () => {
   onProxyRes(mockProxyRes, mockReq, mockRes);
 
   const bodySrc = "body { color: red; }";
-  let originalBody = Buffer.from(bodySrc);
+  const originalBody = Buffer.from(bodySrc);
   mockProxyRes.emit("data", originalBody);
   mockProxyRes.emit("end");
 
@@ -181,7 +200,9 @@ test("on.proxyRes Handler rewrites sitemap xml hosts", async () => {
   );
   mockProxyRes.emit("end");
 
-  expect(mockRes.end).toHaveBeenCalledWith("<loc>http://example.com/page</loc>");
+  expect(mockRes.end).toHaveBeenCalledWith(
+    "<loc>http://example.com/page</loc>",
+  );
 });
 
 test("on.proxyRes Handler passthrough", async () => {
@@ -209,7 +230,7 @@ test("on.proxyRes Handler passthrough", async () => {
   onProxyRes(mockProxyRes, mockReq, mockRes);
 
   const bodySrc = "body { color: red; }";
-  let originalBody = Buffer.from(bodySrc);
+  const originalBody = Buffer.from(bodySrc);
   mockProxyRes.emit("data", originalBody);
   mockProxyRes.emit("end");
 
