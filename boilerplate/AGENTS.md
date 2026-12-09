@@ -10,6 +10,6 @@ Synced from `@ideasonpurpose/build-tools-wordpress` (`boilerplate/AGENTS.md`). D
 - Paths are case-sensitive in deploy targets; match filename case exactly.
 - Block patterns: numeric filename prefix sets inserter order; format with `pnpm exec iop-format-wp-block-pattern`.
 - Format `theme.json` files with `sort-wp-json` (global CLI).
-- Placeholder images: `src/_placeholder/<name>/*.jpg`, pale gray and neutral, safe if leaked.
+- Placeholder images: `src/images/_placeholder/<name>/*.jpg`, pale gray and neutral, safe if leaked.
 - SVG: single-color via CSS `mask-image`; multi-color inline via `file_get_contents(get_theme_file_path(...))`.
 - Don't add new `ideasonpurpose/wp-svg-lib` usage; leave existing usage alone.
