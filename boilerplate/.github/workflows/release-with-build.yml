@@ -21,7 +21,7 @@ jobs:
       # https://github.com/marketplace/actions/checkout
       - uses: actions/checkout@v7
 
-      # Install pnpm (version comes from package.json "packageManager")
+      # Install pnpm (version comes from package.json "devEngines.packageManager" or "packageManager")
       # https://github.com/marketplace/actions/setup-pnpm
       - uses: pnpm/action-setup@v6
 
