@@ -546,8 +546,7 @@ export default async (env) => {
       new BundleAnalyzerPlugin({
         analyzerMode: isProduction ? "static" : "disabled",
         openAnalyzer: false,
-        reportFilename: new URL("webpack/stats/index.html", import.meta.url)
-          .pathname,
+        reportFilename: path.resolve(siteDir, "webpack/stats/index.html"),
       }),
     ],
     optimization: {
