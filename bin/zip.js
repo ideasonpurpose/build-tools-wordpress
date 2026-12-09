@@ -15,10 +15,10 @@ import { globby } from "globby";
 import isTextPath from "is-text-path";
 import replaceStream from "replacestream";
 import stringLength from "string-length";
-import open from "open";
 
 import { buildConfig } from "../index.js";
 import { prettierHrtime } from "../lib/prettier-hrtime.js";
+import { openBuildDir } from "../lib/open-build-dir.js";
 
 /**
  * @typedef {import("../lib/buildConfig.js").BuildConfig} BuildConfig
@@ -227,6 +227,6 @@ async function finishReporter() {
   );
   console.log("✨");
 
-  // Experiment: Try opening the _builds directory at the end of the build
-  await open(dirname(zipFile.pathname));
+  // Open the _builds directory at the end of the build (skipped in CI)
+  await openBuildDir(dirname(zipFile.pathname));
 }
