@@ -337,8 +337,13 @@ export default async (env) => {
     },
 
     devServer: {
-      host: "0.0.0.0",
+      host: "0.0.0.0", // all interfaces: localhost, LAN, and Tailscale
+      // Local-only dev server reached by variable hostnames (LAN IPs,
+      // Tailscale MagicDNS names, *.test), so allow every Host and Origin.
+      // webpack-dev-server >=6.2 checks these separately: allowedHosts
+      // judges the Host header, allowedOrigins judges Origin.
       allowedHosts: "all",
+      allowedOrigins: "all",
       port: config.port,
 
       hot: true, // Enable hot module replacement with fallback to full reload
