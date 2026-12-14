@@ -1,0 +1,88 @@
+# Optional template from @ideasonpurpose/build-tools-wordpress.
+# iop-project-refresh never installs this file. To use it, copy it into
+# .github/workflows/ in a theme project.
+#
+# Runs `iop-deploy` from GitHub Actions. It only runs when started by hand,
+# so it uses no Actions minutes otherwise.
+#
+# Before the first run:
+#   - Add the WP Engine SSH private key as the repository secret WPE_SSH_KEY.
+#   - Create a GitHub Environment for every target name (e.g. staging,
+#     production) and add required reviewers to production. A missing
+#     environment is created automatically, without protection.
+#
+# Host keys: the runner trusts WP Engine host keys on first use
+# (StrictHostKeyChecking accept-new). The runner is discarded after each job.
+
+name: Deploy Theme
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Deploy target from the ideasonpurpose deploy config (e.g. staging)"
+        required: true
+        type: string
+      dry_run:
+        description: "Dry run: build and show changes without writing anything"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.target }}
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.target }}
+
+    steps:
+      # https://github.com/marketplace/actions/checkout
+      - uses: actions/checkout@v7
+
+      # Install pnpm (version comes from package.json "devEngines.packageManager" or "packageManager")
+      # https://github.com/marketplace/actions/setup-pnpm
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      # https://github.com/marketplace/actions/setup-php-action
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer
+
+      # Installs iop-deploy itself; the theme is built again in a temp dir
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install SSH key
+        env:
+          WPE_SSH_KEY: ${{ secrets.WPE_SSH_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$WPE_SSH_KEY" > ~/.ssh/wpe
+          chmod 600 ~/.ssh/wpe
+          cat >> ~/.ssh/config <<'EOF'
+          Host *.ssh.wpengine.net
+            IdentityFile ~/.ssh/wpe
+            IdentitiesOnly yes
+            StrictHostKeyChecking accept-new
+          EOF
+
+      - name: Deploy
+        env:
+          TARGET: ${{ inputs.target }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then set -- --dry-run; fi
+          pnpm exec iop-deploy "$TARGET" --yes "$@"

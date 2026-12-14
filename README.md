@@ -253,6 +253,7 @@ wp user create test test@example.com --role=administrator --user_pass=test123
 | Command                       | Purpose                                                                                                                                                                                 |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `iop-build-zip-archive`       | Zip theme/plugin into `_builds/`                                                                                                                                                        |
+| `iop-deploy`                  | Build a clean copy of the theme and rsync it to WP Engine installs. See [Deploying](#deploying)                                                                                         |
 | `iop-build-port-reporter`     | Print discovered local WordPress URL/port (Docker)                                                                                                                                      |
 | `iop-project-refresh`         | Sync host tooling from package boilerplate (`package.json` scripts, `docker-compose.yml`, `.gitignore`, dirs, optional templates). Flags: `--dry-run`, `--force` (allow dirty git tree) |
 | `iop-html-php-prettier`       | Experimental mixed HTML/PHP formatter                                                                                                                                                   |
@@ -297,6 +298,121 @@ npx iop-project-refresh
 npx iop-project-refresh --dry-run
 npx iop-project-refresh --force
 ```
+
+## Deploying
+
+`iop-deploy <target>` builds a clean copy of the theme and copies it with rsync to one or more WP Engine installs over the SSH Gateway. It runs on your machine, so it uses no GitHub Actions minutes. Run it from the project root (the directory with `package.json`).
+
+What it does:
+
+1. Checks the config, the local tools and that the tracked git tree is clean.
+2. Checks over SSH that every install is reachable and has a `wp-content/themes/` folder.
+3. Builds committed `HEAD` in a temp dir: `git archive`, `pnpm install --frozen-lockfile`, `composer install --no-dev`, `pnpm run build`. Your checkout is never touched.
+4. Checks the built theme has `style.css` with a `Theme Name:` header, a non-empty `dist` and, when `composer.json` requires packages, `vendor/autoload.php`.
+5. Asks you to type the target name (unless the target sets `confirm: false`).
+6. Runs `rsync --delete` to each site in turn, then flushes the WP Engine page and CDN caches.
+
+What it never touches: the database, uploads, plugins or any other theme. `--delete` only acts inside `wp-content/themes/<theme folder>/`, and every remote path is checked for that before anything runs. Deploying never activates a theme.
+
+Only themes are supported. Projects with `type: "plugin"` get an error.
+
+### Config
+
+Add a `deploy` block to the `ideasonpurpose` config (`ideasonpurpose.config.js` or the `ideasonpurpose` key in `package.json`). It holds no secrets.
+
+```js
+// ideasonpurpose.config.js
+export default {
+  // ...existing build options...
+  deploy: {
+    targets: {
+      staging: {
+        sites: ["examplestg", "examplejpstg"], // WP Engine install names
+        confirm: false, // default true
+      },
+      production: {
+        sites: ["exampleprd"], // confirm and purgeCache default to true
+      },
+    },
+    exclude: ["*.map"], // optional, added to the default excludes
+    composer: "composer", // optional: a string (split on spaces) or an argv array
+  },
+};
+```
+
+A site is an install name or `{ install, host?, user?, path? }`. The defaults are `host: "<install>.ssh.wpengine.net"`, `user: "<install>"` and `path: "/sites/<install>/wp-content/themes/<theme folder>/"`. Set `purgeCache: false` on a target to skip the cache flush.
+
+Validation is strict: an unknown key (such as a typo like `confirmm`), a wrong type, a duplicate site or an unsafe host, user or path stops the command before anything runs.
+
+### Usage
+
+```sh
+npx iop-deploy --list                 # config file, targets and resolved destinations
+npx iop-deploy staging --list
+npx iop-deploy staging --dry-run      # build, then show what rsync would change
+npx iop-deploy staging                # real deploy
+npx iop-deploy production             # asks you to type "production"
+```
+
+| Flag               | Effect                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `-n`, `--dry-run`  | Build, then `rsync --dry-run` to every site. Nothing is written, no cache flush.     |
+| `-y`, `--yes`      | Skip the typed confirmation (required when stdin is not a terminal)                  |
+| `--site <install>` | Only this site from the target. Repeatable                                           |
+| `--skip-build`     | Deploy the working tree's theme dir as-is. Dev `vendor/` or a stale `dist/` may ship |
+| `--allow-dirty`    | Continue with uncommitted tracked changes. Still builds committed `HEAD`             |
+| `--keep-build`     | Keep the temp build dir                                                              |
+| `--fail-fast`      | Stop after the first failed site (default: carry on with the rest)                   |
+| `--no-preflight`   | Skip the SSH reachability check                                                      |
+| `--list`           | Print the config path, targets and destinations, then exit                           |
+
+The command exits 0 only when every site is `ok` (or `dry-run`). A failed cache flush shows as `deployed, cache NOT purged` and counts as a failure. After any failure the temp build is kept and its path is printed, with a hint to rerun only the failed sites with `--site <install>`.
+
+### Requirements and SSH keys
+
+Locally you need `git`, `tar`, `node`, `pnpm`, `rsync`, `ssh`, and PHP with Composer on the host. If you don't have Composer on the host, `deploy.composer` can point at another command, e.g. `["docker", "compose", "run", "--rm", "composer"]` (this runs after the temp `pnpm install`; it is untested). Don't commit that override if you also use the Actions template below, because the runner would then need Docker instead of PHP.
+
+SSH setup:
+
+- Make an ed25519 key. CI needs one with no passphrase; locally a key loaded in your SSH agent is fine.
+- Add the public key in the WP Engine User Portal. A key can reach every install its portal user can access, so the portal access, not the target list, is the real limit on where you can deploy.
+- Add a block to `~/.ssh/config`. `IdentitiesOnly yes` avoids "Too many authentication failures" when your agent holds many keys:
+
+  ```
+  Host *.ssh.wpengine.net
+    IdentityFile ~/.ssh/wpengine_ed25519
+    IdentitiesOnly yes
+  ```
+
+- `iop-deploy` runs ssh with `BatchMode=yes`, so an unknown host key fails the preflight. Accept each install's host key once with `ssh examplestg@examplestg.ssh.wpengine.net exit`. Or add `StrictHostKeyChecking accept-new` to the block above, which trusts a host the first time it is seen.
+- To use a specific key without editing `~/.ssh/config`, set `IOP_DEPLOY_SSH_KEY=/path/to/key`. The path may not contain spaces or quotes.
+
+### Excluded files
+
+Paths are relative to the theme dir. These are never uploaded:
+
+- At any depth: `.*`, `node_modules/`, `*.sql`
+- At the theme root only: `src/`, `test/`, `tests/`, `_builds/`, `coverage*`, `CHANGELOG.md`, `composer.lock`, `package-lock.json`, `docker-compose.yml`, `phpunit.xml`
+
+`deploy.exclude` adds to this list. rsync also protects excluded files on the server from `--delete`, so a remote file that matches an exclude is never removed.
+
+### Backups, rollback and limits
+
+- Take a WP Engine backup before a production deploy.
+- To roll back, check out the previous tag and deploy it: `git switch --detach v1.2.3`, then `npx iop-deploy production`.
+- If some sites failed, rerun just those with `--site <install>`.
+- The build comes from `git archive`, so it leaves out `export-ignore` paths, submodule contents and untracked files such as `.env`.
+
+### Optional GitHub Actions workflow
+
+[`tooling/github/deploy-theme.yml`](tooling/github/deploy-theme.yml) runs the same command from GitHub Actions. It is never installed automatically; copy it into `.github/workflows/` to use it. It only runs when someone starts it by hand (`workflow_dispatch`), so it costs no Actions minutes otherwise. Its `dry_run` input defaults to `true`.
+
+Before the first run:
+
+- Add the private key as the repository secret `WPE_SSH_KEY`.
+- Create a GitHub Environment for each target name (e.g. `staging`, `production`) and add required reviewers to `production`. The workflow uses the target name as its environment, and GitHub creates a missing environment automatically, without any protection.
+
+The workflow trusts WP Engine host keys on first use (`StrictHostKeyChecking accept-new`) on its short-lived runner.
 
 ## Local development (this package)
 
