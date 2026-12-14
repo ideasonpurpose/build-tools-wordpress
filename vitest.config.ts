@@ -7,6 +7,14 @@ export default defineConfig({
       enabled: true,
       reportOnFailure: true,
       reporter: ["lcov", "clover", "json", "text"],
+      thresholds: {
+        "lib/deploy/**": {
+          lines: 95,
+          functions: 95,
+          statements: 95,
+          branches: 90,
+        },
+      },
     },
     // This project doesn't use a bundler, so disable
     // deps.interopDefault. See note at the end of docs:
