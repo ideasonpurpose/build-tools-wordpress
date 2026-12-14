@@ -657,15 +657,37 @@ describe("deploy", () => {
     expect(existsSync(tmpDirs[0])).toBe(false);
   });
 
-  test("non-TTY without --yes exits 1 with no rsync", async () => {
+  test("non-TTY without --yes fails before any command, check or build", async () => {
     const h = harness({ isTTY: false });
     expect(await go(["production"], h)).toBe(1);
+    expect(h.logs).toEqual([
+      [
+        "error",
+        'Target "production" requires confirmation, but stdin is not a TTY. Re-run with --yes.',
+      ],
+    ]);
+    expect(h.calls).toEqual([]);
+    expect(h.whichCalls).toEqual([]);
+    expect(h.prompts).toEqual([]);
+    expect(h.signalHandlers).toEqual([]);
+    expect(tmpDirs).toEqual([]);
+  });
+
+  test("non-TTY early failure also applies with --skip-build", async () => {
+    const h = harness({ isTTY: false });
+    expect(await go(["production", "--skip-build"], h)).toBe(1);
     expect(errors(h)).toEqual([
       'Target "production" requires confirmation, but stdin is not a TTY. Re-run with --yes.',
     ]);
-    expect(cmds(h)).not.toContain("rsync");
+    expect(h.calls).toEqual([]);
+    expect(h.whichCalls).toEqual([]);
+  });
+
+  test("non-TTY is fine when the target has confirm: false", async () => {
+    const h = harness({ isTTY: false });
+    expect(await go(["staging"], h)).toBe(0);
     expect(h.prompts).toEqual([]);
-    expect(existsSync(tmpDirs[0])).toBe(false);
+    expect(cmds(h).filter((c) => c === "rsync")).toHaveLength(2);
   });
 
   test("--yes skips the prompt", async () => {
