@@ -22,7 +22,6 @@
     "iop-build-port-reporter": "./bin/port-reporter.js",
     "iop-build-zip-archive": "./bin/zip.js",
     "iop-clean-dist": "./bin/clean.js",
-    "iop-deploy": "./bin/deploy.js",
     "iop-format-wp-block-pattern": "./bin/format-wp-block-pattern.js",
     "iop-format-wp-php": "./bin/format-wp-php.js",
     "iop-html-php-prettier": "./bin/format-php-prettier.js",
