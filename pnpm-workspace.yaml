@@ -1,6 +1,0 @@
-allowBuilds:
-  '@parcel/watcher': true
-  esbuild: true
-minimumReleaseAgeExclude:
-  - '@wordpress/dependency-extraction-webpack-plugin@7.3.0'
-  - '@ideasonpurpose/stylelint-config@1.1.9'

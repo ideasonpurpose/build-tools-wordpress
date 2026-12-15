@@ -9,6 +9,7 @@ import chalk from "chalk";
 import CopyPlugin from "copy-webpack-plugin";
 import { cosmiconfig, cosmiconfigSync } from "cosmiconfig";
 import cssnano from "cssnano";
+import cssnanoPresetDefault from "cssnano/presets/default";
 import { EsbuildPlugin } from "esbuild-loader";
 import ImageMinimizerPlugin from "image-minimizer-webpack-plugin";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
@@ -187,7 +188,10 @@ export default async (env) => {
                   plugins: isProduction
                     ? [
                         autoprefixer,
-                        cssnano({ preset: ["default", { colormin: false }] }),
+                        cssnano({
+                          preset: cssnanoPresetDefault,
+                          disable: ["colormin"],
+                        }),
                       ]
                     : [autoprefixer],
                 },
