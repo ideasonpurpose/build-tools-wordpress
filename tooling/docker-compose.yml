@@ -268,34 +268,9 @@ services:
     secrets:
       - SSH_KEY
 
-  # Sync the built theme to staging sites listed as STAGE_<n>_SSH_* in .env, then activate it
-  # Staging only. THEME is checked by stage.sh, so an empty default doesn't break other commands
-  stage:
-    image: *wp_img
-    profiles: ["utility"]
-    volumes:
-      - .:/usr/src/site:ro
-    entrypoint: /usr/local/bin/stage.sh
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      THEME: ${npm_package_name:-}
-    secrets:
-      - STAGE_1_SSH_KEY
-      - STAGE_2_SSH_KEY
-      - STAGE_3_SSH_KEY
-
 secrets:
   SSH_KEY:
     file: ${SSH_KEY_PATH:-~/.ssh/your_ssh_private_key}
-  # Per-stage keys exist for stages 1-3 only; other stages use SSH_KEY_PATH. /dev/null means plain ssh defaults
-  STAGE_1_SSH_KEY:
-    file: ${STAGE_1_SSH_KEY_PATH:-${SSH_KEY_PATH:-/dev/null}}
-  STAGE_2_SSH_KEY:
-    file: ${STAGE_2_SSH_KEY_PATH:-${SSH_KEY_PATH:-/dev/null}}
-  STAGE_3_SSH_KEY:
-    file: ${STAGE_3_SSH_KEY_PATH:-${SSH_KEY_PATH:-/dev/null}}
 
 volumes:
   db_data:

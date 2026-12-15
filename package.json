@@ -26,6 +26,7 @@
     "iop-format-wp-php": "./bin/format-wp-php.js",
     "iop-html-php-prettier": "./bin/format-php-prettier.js",
     "iop-project-refresh": "./bin/refresh.js",
+    "iop-push-stage": "./bin/push-stage.js",
     "iop-stage-watch": "./bin/stage-watch.js",
     "iop-vscode-svgo": "./bin/vscode-svgo.js",
     "iop-webpack": "./bin/webpack.js"

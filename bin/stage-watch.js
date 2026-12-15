@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // @ts-check
 
-// Re-run `pnpm stage` whenever theme files change. Staging only.
+// Re-run `pnpm push:stage` whenever theme files change. Staging only.
 import { spawn } from "node:child_process";
 import { watch } from "node:fs";
 import path from "node:path";
 
 const name = process.env.npm_package_name;
 if (!name) {
-  console.error("iop-stage-watch: run this with `pnpm stage:watch`");
+  console.error("iop-stage-watch: run this with `pnpm push:stage:watch`");
   process.exit(1);
 }
 const themeDir = path.join("wp-content/themes", name);
@@ -25,11 +25,11 @@ function run() {
   }
   running = true;
   pending = false;
-  console.log(`[stage:watch] ${new Date().toLocaleTimeString()} pnpm stage`);
-  spawn("pnpm", ["stage"], { stdio: "inherit" })
-    .on("error", (err) => console.error(`[stage:watch] ${err.message}`))
+  console.log(`[push:stage:watch] ${new Date().toLocaleTimeString()} pnpm push:stage`);
+  spawn("pnpm", ["push:stage"], { stdio: "inherit" })
+    .on("error", (err) => console.error(`[push:stage:watch] ${err.message}`))
     .on("close", (code) => {
-      if (code) console.log(`[stage:watch] pnpm stage exited with code ${code}`);
+      if (code) console.log(`[push:stage:watch] pnpm push:stage exited with code ${code}`);
       running = false;
       if (pending) run();
     });
@@ -43,5 +43,5 @@ watch(themeDir, { recursive: true }, (_event, file) => {
 });
 
 process.on("SIGINT", () => process.exit(0));
-console.log(`[stage:watch] watching ${themeDir}`);
+console.log(`[push:stage:watch] watching ${themeDir}`);
 run();
