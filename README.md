@@ -248,6 +248,43 @@ npm run wp-cli -- wp core update --version=7.1-RC4
 wp user create test test@example.com --role=administrator --user_pass=test123
 ```
 
+## Staging
+
+`pnpm stage` builds the theme for production (no zip), then the `stage` Docker service rsyncs the built theme to each configured staging site and runs `wp theme activate`. The theme goes into the unversioned folder `wp-content/themes/<package name>`. `pnpm stage:watch` runs `pnpm stage` once, then again whenever theme files change (`dist/`, `vendor/`, `node_modules/` and dotfiles are ignored).
+
+- **Staging only.** Never point a `STAGE_*` login at production.
+- Uncommitted local work is synced as-is. The next CI run from `main` overwrites it.
+- Configure staging sites with `STAGE_<n>_SSH_*` variables in the project's gitignored `.env`; see [`boilerplate/.env.sample`](./boilerplate/.env.sample). Any number of sites works.
+- SSH keys come from `STAGE_<n>_SSH_KEY_PATH`, falling back to `SSH_KEY_PATH`. Per-site key paths work for stages 1–3 only; later stages use `SSH_KEY_PATH`.
+- Requires a version of the [docker-wordpress-dev](https://github.com/ideasonpurpose/docker-wordpress-dev) image that includes `stage.sh`.
+
+Example GitHub Actions job (not included in the boilerplate). `STAGE_ENV` holds the `.env` contents and `STAGE_SSH_KEY` holds the private key. Docker pulls the WordPress image on each run.
+
+```yaml
+on:
+  push:
+    branches: [main]
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: "24", cache: "pnpm" }
+      - run: pnpm install --frozen-lockfile
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4" }
+      - run: composer install --no-dev --prefer-dist --no-progress
+      - env:
+          STAGE_ENV: ${{ secrets.STAGE_ENV }}
+          STAGE_SSH_KEY: ${{ secrets.STAGE_SSH_KEY }}
+        run: |
+          printf '%s\n' "$STAGE_SSH_KEY" > "$RUNNER_TEMP/stage_key" && chmod 600 "$RUNNER_TEMP/stage_key"
+          printf '%s\nSSH_KEY_PATH=%s\n' "$STAGE_ENV" "$RUNNER_TEMP/stage_key" > .env
+      - run: pnpm stage
+```
+
 ## CLI tools
 
 | Command                       | Purpose                                                                                                                                                                                 |

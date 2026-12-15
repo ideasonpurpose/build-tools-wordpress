@@ -41,6 +41,8 @@
     "pull:plugins": "docker compose run --rm pull plugins",
     "pull:uploads": "docker compose run --rm pull uploads",
     "pull:uploads-all": "docker compose run --rm pull uploads all",
+    "stage": "pnpm run clean && NODE_ENV=production iop-webpack && docker compose run --rm stage",
+    "stage:watch": "iop-stage-watch",
     "start": "pnpm run dev",
     "stop": "docker compose down --remove-orphans",
     "test": "playwright test --ui",
