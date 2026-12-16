@@ -16,6 +16,8 @@ Synced from `@ideasonpurpose/build-tools-wordpress` (`boilerplate/AGENTS.md`). D
 
 ## Project context: README.md and TODO.md
 
+Project knowledge lives in three top-level markdown files in the repository root: `AGENTS.md` (this file: shared platform rules), `README.md` (project facts) and `TODO.md` (current work). They sit outside the theme folder, so they never ship in the theme build.
+
 - At the start of work, read `README.md`, then `TODO.md` (if present). If `TODO.md` is missing and there is ongoing or multi-step work, create it; if `README.md` is missing, create it when you first record project-level facts that would otherwise be lost.
 - Keeping both files current is part of every task, not a follow-up: edit them in the same change as the work that makes them stale, and don't finish with either file still describing the old state. Before finishing, re-read both against what changed; if nothing became stale, no edit is needed — don't churn them.
 - `README.md` holds durable project-level facts: environments and URLs, hosting and deploy targets, data model and required plugins, where source material lives, how to build and run the project, and key decisions and constraints. Update it whenever those facts change or a decision settles. Keep transient task state, session notes, and history out of it.
