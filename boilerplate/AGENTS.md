@@ -16,7 +16,10 @@ Synced from `@ideasonpurpose/build-tools-wordpress` (`boilerplate/AGENTS.md`). D
 
 ## Project context: README.md and TODO.md
 
-- At the start of work, read `README.md`, then `TODO.md` (if present).
-- `README.md` holds the project's high-level info: environments and URLs, data model and required plugins, where source material lives, key decisions and constraints. Update it when project-level facts change.
-- `TODO.md` holds work in progress and current state passed between agents and sessions. Keep it updated as work progresses: add new work, remove finished items so it stays current state rather than history, and note steps that must be repeated on other environments (staging, production). Commit it so other machines and agents see it.
+- At the start of work, read `README.md`, then `TODO.md` (if present). If `TODO.md` is missing and there is ongoing or multi-step work, create it; if `README.md` is missing, create it when you first record project-level facts that would otherwise be lost.
+- Keeping both files current is part of every task, not a follow-up: edit them in the same change as the work that makes them stale, and don't finish with either file still describing the old state. Before finishing, re-read both against what changed; if nothing became stale, no edit is needed — don't churn them.
+- `README.md` holds durable project-level facts: environments and URLs, hosting and deploy targets, data model and required plugins, where source material lives, how to build and run the project, and key decisions and constraints. Update it whenever those facts change or a decision settles. Keep transient task state, session notes, and history out of it.
+- `TODO.md` holds current state passed between agents and sessions: work in progress, next steps, blockers and open questions, and steps done locally that must be repeated on other environments (staging, production). Update it as work progresses — add items as they emerge, and remove them when finished so it stays current state rather than a changelog (git history records what was done). If work stops mid-task, leave it saying exactly what is done, what remains, and the next step.
+- When unsure where something belongs: a settled fact or decision goes in `README.md`; unfinished or next work goes in `TODO.md`.
+- Include `README.md`/`TODO.md` edits with the related work (same commit or PR) so other machines and agents see the current state. Never put credentials, SSH keys, or `.env` values in either file.
 - Never put project-specific info in this file; `iop-project-refresh` overwrites it. Put it in `README.md` or `TODO.md` instead.
