@@ -13,7 +13,7 @@ jobs:
     name: Build Theme and Create Release
     # https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners#supported-runners-and-hardware-resources
     # https://github.com/actions/runner-images
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
 
@@ -26,15 +26,16 @@ jobs:
       - uses: pnpm/action-setup@v6
 
       # Set up Node.js
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version: "26"
           cache: "pnpm"
 
       # Install dependencies
       - run: pnpm install --frozen-lockfile
 
       # https://github.com/marketplace/actions/setup-php-action
+      # PHP is locked to the highest version WP Engine offers (8.4 as of Dec 2026). Keep in sync with boilerplate/composer.json config.platform.php.
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"

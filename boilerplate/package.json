@@ -45,7 +45,6 @@
     "push:stage:watch": "iop-stage-watch",
     "start": "pnpm run dev",
     "stop": "docker compose down --remove-orphans",
-    "test": "playwright test --ui",
     "theme:activate": "docker compose run --rm theme-activate",
     "version": "version-everything && git add -u",
     "postversion": "pnpm run build",
@@ -58,7 +57,7 @@
     "extends": "@ideasonpurpose/stylelint-config"
   },
   "dependencies": {
-    "@ideasonpurpose/wp-theme-addons": "^0.4.1"
+    "@ideasonpurpose/wp-theme-addons": "^0.6.0"
   },
   "devDependencies": {
     "@ideasonpurpose/build-tools-wordpress": "^2.15.1"
@@ -66,7 +65,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "^12.0.0",
+      "version": "^12.29.0",
       "onFail": "warn"
     }
   },

@@ -160,6 +160,14 @@ async function main() {
     console.log(chalk.green("✓  Updated AGENTS.md"));
   }
 
+  // 7b. CLAUDE.md
+  const claudeSrc = path.join(boilerplateDir, "CLAUDE.md");
+  const claudeDest = path.join(projectRoot, "CLAUDE.md");
+  if (!dryRun) {
+    await fs.copy(claudeSrc, claudeDest, { overwrite: true });
+    console.log(chalk.green("✓  Updated CLAUDE.md"));
+  }
+
   // 8. .gitignore from gist
   try {
     const res = await fetch(GITIGNORE_URL);
