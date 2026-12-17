@@ -60,7 +60,7 @@
     "@ideasonpurpose/wp-theme-addons": "^0.6.0"
   },
   "devDependencies": {
-    "@ideasonpurpose/build-tools-wordpress": "^2.15.2"
+    "@ideasonpurpose/build-tools-wordpress": "^2.15.3"
   },
   "devEngines": {
     "packageManager": {
