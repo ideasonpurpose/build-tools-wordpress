@@ -13,6 +13,7 @@ Synced from `@ideasonpurpose/build-tools-wordpress` (`boilerplate/AGENTS.md`). D
 - Placeholder images: `src/images/_placeholder/<name>/*.jpg`, pale gray and neutral, safe if leaked.
 - SVG: single-color via CSS `mask-image`; multi-color inline via `file_get_contents(get_theme_file_path(...))`.
 - Don't add new `ideasonpurpose/wp-svg-lib` usage; leave existing usage alone.
+- Theme asset handles from `wp-theme-init` use `get_stylesheet()` (which includes the version suffix on staging/prod), not `ThemeInit::themeName()`. Never hardcode `'<theme>-main'` in `wp_enqueue_style`, `wp_dequeue_style`, or `wp_add_inline_style`; build it from `get_stylesheet()`.
 
 ## Project context: README.md and TODO.md
 
