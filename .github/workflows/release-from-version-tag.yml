@@ -9,11 +9,11 @@ jobs:
     name: Build Release
     # https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners#supported-runners-and-hardware-resources
     # https://github.com/actions/runner-images
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     steps:
       # https://github.com/marketplace/actions/checkout
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Create GitHub release
         env:
